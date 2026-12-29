@@ -1,10 +1,21 @@
 {
   "name": "god-stack",
-  "version": "0.1.0",
-  "description": "One workflow over four tools: Recall, Plan, Build, Review, Remember. Matt Pocock's skills plan, pstack guides the code, gstack reviews, a project wiki remembers. Works with handoff and opus-hub-routing.",
-  "author": { "name": "Kuldeep Jadeja", "url": "https://github.com/kuldeep-jadeja" },
+  "version": "0.2.0",
+  "description": "One workflow for Claude Code: Recall, Plan, Build, Review, Remember. Interview-first planning, small changes, independent review and a project wiki that remembers. Works with handoff and opus-hub-routing.",
+  "author": {
+    "name": "Kuldeep Jadeja",
+    "url": "https://github.com/kuldeep-jadeja"
+  },
   "homepage": "https://github.com/kuldeep-jadeja/god-stack",
   "repository": "https://github.com/kuldeep-jadeja/god-stack",
   "license": "MIT",
-  "keywords": ["workflow", "planning", "review", "wiki", "memory", "gstack", "pstack"]
+  "keywords": [
+    "workflow",
+    "planning",
+    "review",
+    "wiki",
+    "memory",
+    "gstack",
+    "pstack"
+  ]
 }

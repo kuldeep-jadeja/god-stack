@@ -1,6 +1,6 @@
 {
   "name": "god-stack",
-  "description": "One workflow over four Claude Code tools.",
+  "description": "One Claude Code workflow with one owner per phase.",
   "owner": { "name": "Kuldeep Jadeja", "url": "https://github.com/kuldeep-jadeja" },
   "plugins": [
     {

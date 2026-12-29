@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -54,14 +55,14 @@ class GodStack(unittest.TestCase):
         self.assertEqual(self.run_script("start"), "")
 
     def test_doctor_tells_disabled_from_not_installed(self):
-        self.plugins(["mattpocock-skills@claude-plugins-official"], {"mattpocock-skills@claude-plugins-official": False})
+        self.plugins(["handoff@kuldeep-jadeja"], {"handoff@kuldeep-jadeja": False})
         output = self.run_script("doctor")
-        self.assertIn("claude plugin enable mattpocock-skills@claude-plugins-official", output)
-        self.assertIn("pstack@cursor-plugins is not installed", output)
+        self.assertIn("claude plugin enable handoff@kuldeep-jadeja", output)
+        self.assertIn("opus-hub-routing@opus-hub-routing is not installed", output)
 
     def test_doctor_survives_broken_settings(self):
         (self.config / "settings.json").write_text("{not json")
-        self.assertIn("required seat(s) need attention", self.run_script("doctor"))
+        self.assertIn("Set up the wiki", self.run_script("doctor"))
 
     def test_start_finds_a_local_wiki_from_a_worktree(self):
         self.add_wiki(self.project)
@@ -76,7 +77,7 @@ class GodStack(unittest.TestCase):
         self.assertIn("setup has not finished", self.run_script("doctor"))
 
     def test_doctor_uses_this_projects_install_and_settings(self):
-        plugin = "pstack@cursor-plugins"
+        plugin = "handoff@kuldeep-jadeja"
         self.write(self.config / "plugins/installed_plugins.json", json.dumps({"plugins": {plugin: [
             {"scope": "project", "projectPath": str(self.root / "other"), "installPath": "/wrong"},
             {"scope": "project", "projectPath": str(self.project), "installPath": "/right"}]}}))
@@ -84,13 +85,21 @@ class GodStack(unittest.TestCase):
         self.write(self.project / ".claude/settings.json", json.dumps({"enabledPlugins": {plugin: True}}))
         self.assertIn(f"{plugin} at /right", self.run_script("doctor", self.project / "src"))
 
-    def test_doctor_reports_ready(self):
-        required = ["mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins"]
-        self.plugins(required, {p: True for p in required})
+    def test_doctor_needs_only_the_wiki(self):
+        self.add_wiki(self.project)
+        self.assertIn("Ready to use.", self.run_script("doctor"))
+
+    def test_doctor_names_the_installed_gstack_review_command(self):
         (self.config / "skills/gstack").mkdir(parents=True)
         self.write(self.config / "skills/gstack-review/SKILL.md", "")
-        self.add_wiki(self.project)
-        self.assertIn("All seats are ready.", self.run_script("doctor"))
+        self.assertIn("review command /gstack-review", self.run_script("doctor"))
+
+    def test_every_file_a_skill_points_to_exists(self):
+        plugin = SCRIPT.parent.parent
+        for page in plugin.glob("skills/**/*.md"):
+            text = page.read_text(encoding="utf-8")
+            for path in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+\w)", text):
+                self.assertTrue((plugin / path).is_file(), f"{page.name}: {path}")
 
 
 if __name__ == "__main__":

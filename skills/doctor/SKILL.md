@@ -16,4 +16,4 @@ Use `python` if there is no `python3`. It reads the plugin list and the user and
 
 It can't see browser tools. Check whether this session has any (chrome-devtools, Playwright or Claude in Chrome) and say so, because the Review phase needs them for screens.
 
-If something is missing, recommend one seat to add next, in this order: Memory, Plan, Build, Review. Install nothing unless the user asks.
+Only the wiki is required. If several optional tools are missing, recommend one to add next: handoff, then opus-hub-routing, then gstack. Install nothing unless the user asks.

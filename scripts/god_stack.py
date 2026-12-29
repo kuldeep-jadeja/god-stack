@@ -2,7 +2,7 @@
 """god-stack helper. Standard library only, no network, writes nothing.
 
 start   SessionStart hook: print the seat rules if the project has a wiki.
-doctor  Report which seats are installed and enabled, and how to fix the rest.
+doctor  Report whether the project has a wiki and which optional tools are ready.
 """
 import json
 import os
@@ -19,15 +19,11 @@ Order for non-trivial work: Recall, Plan, Build, Review, Remember. The user star
 - Whoever wrote the code never approves it.
 - Small, obvious edits skip the flow."""
 
-# id, seat, required, how to install
+# id, what it is for, how to install. All optional.
 PLUGINS = [
-    ("mattpocock-skills@claude-plugins-official", "Plan", True,
-     "claude plugin install mattpocock-skills@claude-plugins-official"),
-    ("pstack@cursor-plugins", "Build", True,
-     "claude plugin marketplace add cursor/plugins && claude plugin install pstack@cursor-plugins"),
-    ("opus-hub-routing@opus-hub-routing", "Models", False,
+    ("opus-hub-routing@opus-hub-routing", "Models",
      "claude plugin install opus-hub-routing --marketplace kuldeep-jadeja/opus-hub-routing"),
-    ("handoff@kuldeep-jadeja", "Session state", False,
+    ("handoff@kuldeep-jadeja", "Session state",
      "claude plugin marketplace add kuldeep-jadeja/claude-handoff-plugin && claude plugin install handoff@kuldeep-jadeja"),
 ]
 
@@ -98,25 +94,25 @@ def doctor(cwd, config):
         if fix and not ok:
             lines.append(f"{'':9}fix: {fix}")
 
-    for plugin, seat, required, install in PLUGINS:
+    for plugin, seat, install in PLUGINS:
         entry = pick_entry(installed.get(plugin) or [], root)
         if entry is None:
-            report(False, required, seat, f"{plugin} is not installed", install)
+            report(False, False, seat, f"{plugin} is not installed", install)
         elif enabled.get(plugin) is not True:
-            report(False, required, seat, f"{plugin} is installed but not enabled, at {entry.get('installPath', '')}",
+            report(False, False, seat, f"{plugin} is installed but not enabled, at {entry.get('installPath', '')}",
                    f"claude plugin enable {plugin}")
         else:
-            report(True, required, seat, f"{plugin} at {entry.get('installPath', '')}")
+            report(True, False, seat, f"{plugin} at {entry.get('installPath', '')}")
 
     skills = config / "skills"
     review = next((n for n in ("gstack-review", "review") if (skills / n / "SKILL.md").is_file()), None)
     cloned = (skills / "gstack").is_dir()
     ready = cloned and review is not None
-    report(ready, True, "Review",
+    report(ready, False, "Review",
            f"gstack, review command /{review}" if ready
            else "gstack is cloned but its setup has not finished" if cloned
            else "gstack is not installed",
-           "see docs/install.md, step 3")
+           "see docs/install.md, the gstack section")
     if not ready:
         report(shutil.which("bun") is not None, False, "Review", "bun, which gstack's setup needs",
                "see https://bun.sh")
@@ -124,7 +120,7 @@ def doctor(cwd, config):
     index = find_index(cwd)
     report(index is not None, True, "Memory", f"wiki at {index}" if index else "this project has no wiki",
            "/god-stack:wiki init")
-    lines.append(f"\n{missing} required seat(s) need attention." if missing else "\nAll seats are ready.")
+    lines.append("\nSet up the wiki to start." if missing else "\nReady to use.")
     return "\n".join(lines)
 
 

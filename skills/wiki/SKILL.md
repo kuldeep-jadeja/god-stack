@@ -14,10 +14,14 @@ If the request is empty, use `update` when `knowledge/wiki/index.md` exists and 
 
 ## Where it lives
 
-Always at the repo root, never in the folder the session happens to start in. If the session rule names a wiki path, use that one. Otherwise:
+Always `knowledge/wiki/` at the project root, never in the folder the session happens to start in. Get the root from `git rev-parse --show-toplevel`. Without git, use the project's top folder and tell the user to start sessions there.
 
-- Committed wiki: `knowledge/wiki/` under `git rev-parse --show-toplevel`.
-- Local-only wiki: `knowledge/wiki/` in the main checkout, which is the parent of `git rev-parse --path-format=absolute --git-common-dir`. In a git worktree this is a different folder, and a local wiki written to the worktree is lost with it.
+Git worktrees are the one exception. You are in one when `git rev-parse --path-format=absolute --git-dir` and the same command with `--git-common-dir` print different paths. Then:
+
+- **Local-only wiki:** use the main checkout, which is the parent of the `--git-common-dir` path. A local wiki written to the worktree is lost with it.
+- **Committed wiki:** use the worktree, so the pages ship with its branch.
+
+The session rule may name a wiki in the main checkout. Reading it is fine. Before you write there, run `git -C <main checkout> check-ignore knowledge/wiki/index.md`. If git doesn't ignore it, the wiki is committed: write in the worktree instead.
 
 ## Layout
 
@@ -27,7 +31,8 @@ knowledge/wiki/
 ├── log.md            append-only: ## [YYYY-MM-DD] type | title
 ├── architecture.md   how the parts fit together, and why
 ├── decisions/        one page per decision
-└── lessons/          one page per thing that broke or surprised us
+├── lessons/          one page per thing that broke or surprised us
+└── plans/            specs and tickets that /god-stack:go writes for large tasks
 ```
 
 Create a page or folder only when there is something to put in it.
@@ -39,7 +44,7 @@ Write down what the code can't tell the next session: why a choice was made, wha
 Leave out:
 
 - What the code, tests or git history already say. Link to the file or commit instead.
-- Work in progress. That is a handoff: it is temporary, and the wiki is not.
+- Work in progress. That is a handoff: it is temporary, and the wiki is not. The one exception is an approved plan in `plans/`.
 - The user's personal preferences. Those go in Claude's own memory.
 - Secrets. Name the environment variable, never the value.
 
