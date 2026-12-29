@@ -1,0 +1,17 @@
+{
+  "description": "In projects that have knowledge/wiki/index.md, add the seat rules to the session. Silent everywhere else.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/god_stack.py\" start 2>/dev/null || python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/god_stack.py\" start 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

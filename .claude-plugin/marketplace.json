@@ -1,0 +1,13 @@
+{
+  "name": "god-stack",
+  "description": "One workflow over four Claude Code tools.",
+  "owner": { "name": "Kuldeep Jadeja", "url": "https://github.com/kuldeep-jadeja" },
+  "plugins": [
+    {
+      "name": "god-stack",
+      "source": "./",
+      "description": "Recall, Plan, Build, Review, Remember: one owner per phase.",
+      "category": "productivity"
+    }
+  ]
+}
