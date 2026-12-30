@@ -1,0 +1,66 @@
+/* Colours are the ones in assets/banner-light.svg and assets/banner-dark.svg. */
+:root {
+  color-scheme: light dark;
+  --color-paper: light-dark(#e3e8e8, #0e1618);
+  --color-slab: light-dark(#fafcfb, #182427);
+  --color-ink: light-dark(#13201f, #e6eeec);
+  --color-ink-2: light-dark(#4c5b5b, #9baba9);
+  --color-rule: light-dark(#b9c4c3, #34464a);
+  --color-cobalt: light-dark(#1c4fc4, #4f82f2);
+  /* The banner's dark blue is a fill; as small text on slab it needs one step more light. */
+  --color-cobalt-text: light-dark(#1c4fc4, #7ba2f6);
+  --color-on-cobalt: light-dark(#fafcfb, #0e1618);
+  --color-flute-on-cobalt: light-dark(#fafcfb, #0e1618);
+  --color-focus: var(--color-cobalt);
+
+  --font-display: 'Marcellus', 'Iowan Old Style', serif;
+  --font-body: 'Alegreya Sans', 'Gill Sans', sans-serif;
+  --font-code: 'Commit Mono', ui-monospace, monospace;
+
+  --text-code: 0.9375rem;
+  --text-sm: 1rem;
+  --text-md: 1.1875rem;
+  --text-lead: clamp(1.375rem, 0.6vw + 1.2rem, 1.75rem);
+  --text-title: clamp(1.5rem, 1vw + 1.2rem, 2rem);
+  --text-section: clamp(2.25rem, 2.6vw + 1.25rem, 3.75rem);
+  --text-name: clamp(4rem, 9.6vw, 8.75rem);
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --space-5xl: 192px;
+
+  --container: 1328px;
+  --gutter: 64px;
+  --gap: 32px;
+  --line: 2px;
+  --radius: 2px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --space-4xl: 104px;
+    --space-5xl: 128px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --gap: 16px;
+    --space-3xl: 72px;
+    --space-4xl: 80px;
+    --space-5xl: 96px;
+  }
+}
