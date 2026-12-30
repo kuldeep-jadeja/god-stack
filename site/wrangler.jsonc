@@ -1,0 +1,6 @@
+{
+  // Static files only: no Worker script runs.
+  "name": "god-stack",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

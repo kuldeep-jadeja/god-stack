@@ -5,7 +5,7 @@ One page, built from the same drawing, colours and typeface as the README banner
 ```bash
 cd site
 npm install
-npm run dev      # http://localhost:5173/god-stack/
+npm run dev      # http://localhost:5173
 npm run build    # writes dist/
 ```
 
@@ -13,8 +13,18 @@ npm run build    # writes dist/
 - **Colours, type and spacing** are in `src/tokens.css`, for light and dark.
 - **The column** is `src/Column.tsx`. Its flutes are real angles on a cylinder, which is why the drums can turn.
 
-## Publish
+## Publish on Cloudflare
 
-`.github/workflows/site.yml` builds the site and deploys it to GitHub Pages when `site/` changes on `main`. Turn it on once: Settings, Pages, Source, **GitHub Actions**. The address is `https://kuldeep-jadeja.github.io/god-stack/`.
+In Cloudflare, create a Worker from this GitHub repository with these build settings:
 
-For a custom domain, build with `SITE_BASE=/` and change the addresses in `index.html`.
+| Setting | Value |
+| :-- | :-- |
+| Name | `god-stack` (must match `wrangler.jsonc`) |
+| Root directory | `site` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Build variable | `SITE_URL`, the site's full address, such as `https://example.com` |
+
+Each push to `main` then deploys. `SITE_URL` fills in the canonical link and the link preview image, so set it as soon as you know the address.
+
+From your own machine: `SITE_URL=https://example.com npm run build && npx wrangler deploy`.
