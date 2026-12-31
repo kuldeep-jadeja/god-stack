@@ -70,7 +70,8 @@ class GodStack(unittest.TestCase):
         gitdir = self.project / ".git/worktrees/w"
         self.write(gitdir / "commondir", "../..\n")
         self.write(worktree / ".git", f"gitdir: {gitdir}\n")
-        self.assertIn(str(self.project), self.run_script("start", worktree))
+        output = json.loads(self.run_script("start", worktree))["hookSpecificOutput"]
+        self.assertIn(str(self.project / "knowledge/wiki/index.md"), output["additionalContext"])
 
     def test_doctor_does_not_call_a_bare_gstack_clone_ready(self):
         (self.config / "skills/gstack").mkdir(parents=True)
