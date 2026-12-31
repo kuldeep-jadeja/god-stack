@@ -27,8 +27,7 @@ In Cloudflare, create a Worker from this GitHub repository with these build sett
 | Root directory | `site` |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
-| Build variable | `SITE_URL`, the site's full address, such as `https://example.com` |
 
-Each push to `main` then deploys. `SITE_URL` fills in the canonical link, the sitemap and the link preview image, so set it as soon as you know the address.
+Each push to `main` then deploys. The site's address is in `astro.config.mjs` and fills in the canonical link, the sitemap and the link preview image. Change it there when the site gets its own domain.
 
-From your own machine: `SITE_URL=https://example.com npm run build && npx wrangler deploy`.
+From your own machine: `npm run build && npx wrangler deploy`.
