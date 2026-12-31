@@ -2,11 +2,11 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Theme } from '@astryxdesign/core/theme';
 import { Button } from '@astryxdesign/core/Button';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
-import { Column, drumCentres, type Drum } from './Column';
 import {
   ASKS,
   COMMANDS,
   COMPANIONS,
+  FIRST,
   HABITS,
   INSTALL,
   PHASES,
@@ -14,11 +14,8 @@ import {
   REMEMBERS,
   REPO,
   WIKI_FILES,
-  type PhaseId,
 } from './content';
 import { stoneTheme } from './theme';
-
-const CENTRES = drumCentres();
 
 function CommandLine({ command }: { command: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -53,10 +50,44 @@ function CommandLine({ command }: { command: string }) {
   );
 }
 
+function Commands({ list, label }: { list: string[]; label: string }) {
+  return (
+    <ul className="commands" aria-label={label}>
+      {list.map((c) => (
+        <CommandLine key={c} command={c} />
+      ))}
+    </ul>
+  );
+}
+
+/** The sky and the column behind the page. three.js loads after the words are on screen. */
+function Backdrop() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const dusk = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let gone = false;
+    import('./scene').then(({ startScene }) => {
+      if (!gone) stop = startScene(canvas.current!, dusk.current!, document.querySelector<HTMLElement>('.land')!);
+    });
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
+  return (
+    <div aria-hidden="true">
+      <div className="sky" />
+      <div className="dusk" ref={dusk} />
+      <canvas className="scene" ref={canvas} />
+    </div>
+  );
+}
+
 function Header() {
   return (
-    <header className="abacus container">
-      <div className="abacus-slab">
+    <header className="top">
+      <div className="wrap">
         <a className="wordmark" href="#top">
           God Stack
         </a>
@@ -72,39 +103,14 @@ function Header() {
 }
 
 function Hero() {
-  const [out, setOut] = useState<PhaseId | null>(null);
   return (
-    <section className="hero container" id="top">
-      <div className="hero-words">
-        <h1>God Stack</h1>
+    <section className="hero wrap" id="top" data-pose="hero">
+      <div>
+        <h1>
+          <span>God</span> <span>Stack</span>
+        </h1>
         <p className="lead">Claude Code that plans first, gets reviewed, and remembers why.</p>
-        <ul className="commands" aria-label="Install in Claude Code">
-          {INSTALL.map((c) => (
-            <CommandLine key={c} command={c} />
-          ))}
-        </ul>
-      </div>
-      <div className="hero-column">
-        <Column
-          out={out}
-          label="A stone column of five drums, from the base up: Recall, Plan, Build, Review, Remember. The Review drum is blue and sits out of line."
-        />
-        <ul className="drum-labels" aria-label="The five phases">
-          {CENTRES.map(({ phase, at }) => (
-            <li key={phase} style={{ top: `${at}%` }}>
-              <a
-                href={`#${phase}`}
-                data-phase={phase}
-                onPointerEnter={() => setOut(phase)}
-                onPointerLeave={() => setOut(null)}
-                onFocus={() => setOut(phase)}
-                onBlur={() => setOut(null)}
-              >
-                {PHASES.find((p) => p.id === phase)!.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Commands list={INSTALL} label="Install in Claude Code" />
       </div>
     </section>
   );
@@ -112,11 +118,13 @@ function Hero() {
 
 function Habits() {
   return (
-    <section className="habits container" aria-labelledby="habits-title">
-      <h2 id="habits-title">Claude Code is quick. Left alone, it has three bad habits</h2>
+    <section className="habits wrap" aria-labelledby="habits-title">
+      <h2 id="habits-title" data-pose="crook0">
+        Claude Code is quick. Left alone, it has three bad habits
+      </h2>
       <ul>
-        {HABITS.map((h) => (
-          <li key={h.habit}>
+        {HABITS.map((h, i) => (
+          <li key={h.habit} data-pose={`crook${i + 1}`}>
             <h3>
               {h.habit} {h.cost}
             </h3>
@@ -129,39 +137,22 @@ function Habits() {
 }
 
 function Phases() {
-  const [at, setAt] = useState<number | null>(null);
-  const list = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    const steps = [...list.current!.children];
-    setAt(0);
-    const seen = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setAt(steps.indexOf(e.target))),
-      { rootMargin: '-50% 0px -50% 0px' },
-    );
-    steps.forEach((s) => seen.observe(s));
-    return () => seen.disconnect();
-  }, []);
-
   return (
-    <section className="phases" id="phases" aria-labelledby="phases-title">
-      <div className="container phases-grid">
-        <div className="phases-column">
-          <Column restReview={false} laid={at === null ? undefined : at + 1} out={at === null ? null : PHASES[at].id} />
-        </div>
-        <div>
-          <h2 id="phases-title">Five phases, laid in order</h2>
-          <ol ref={list}>
-            {PHASES.map((p, i) => (
-              <li key={p.id} id={p.id} data-phase={p.id} data-now={at === i}>
-                <h3>{p.name}</h3>
-                <p>{p.what}</p>
-                <p className="rule">{p.rule}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+    <section className="phases wrap" id="phases" aria-labelledby="phases-title">
+      <h2 id="phases-title" data-pose="open">
+        Five phases, laid in order
+      </h2>
+      <ol>
+        {PHASES.map((p, i) => (
+          <li key={p.id} className="phase" id={p.id} data-phase={p.id} data-pose={`phase${i}`}>
+            <div>
+              <h3>{p.name}</h3>
+              <p>{p.what}</p>
+              <p className="rule">{p.rule}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -179,119 +170,102 @@ function Transcript({ text }: { text: string }) {
 
 function Proof() {
   return (
-    <section className="proof container" aria-labelledby="proof-title">
-      <h2 id="proof-title">What a run says</h2>
-      <p className="lead">Real output from two small test projects, shortened. The bug was planted.</p>
-      <div className="run">
-        <Transcript text={REMEMBERS} />
+    <section aria-labelledby="proof-title">
+      <div className="wrap proof">
         <div>
-          <h3>It remembers</h3>
-          <p>The wiki held one old lesson: pages count from 1. Claude was asked for something else, and found the code that broke it.</p>
+          <h2 id="proof-title">What a run says</h2>
+          <p className="lead">Real output from two small test projects, shortened. The bug was planted.</p>
         </div>
-      </div>
-      <div className="run run-late">
-        <Transcript text={ASKS} />
         <div>
-          <h3>It asks before it builds</h3>
-          <p>PDF export stays rejected, with the reason. The open decisions come back as questions with an answer attached.</p>
+          <figure>
+            <figcaption>
+              <h3>It remembers</h3>
+              <p>Claude was asked for something else, and found the code that broke an old lesson.</p>
+            </figcaption>
+            <Transcript text={REMEMBERS} />
+          </figure>
+          <figure>
+            <figcaption>
+              <h3>It asks before it builds</h3>
+              <p>The open decisions come back as questions with an answer attached.</p>
+            </figcaption>
+            <Transcript text={ASKS} />
+          </figure>
         </div>
       </div>
     </section>
   );
 }
 
+type Drum = 'plain' | 'slice' | 'review';
 const SIZES: { name: string; drums: Drum[]; when: string; runs: string }[] = [
   {
     name: 'Small',
-    drums: [{ phase: 'build' }],
+    drums: ['plain'],
     when: 'One obvious edit, easy to undo.',
     runs: 'Build it, check it, stop.',
   },
   {
     name: 'Normal',
-    drums: PHASES.map((p) => ({ phase: p.id })),
+    drums: ['plain', 'plain', 'plain', 'review', 'plain'],
     when: 'A feature, or a bug with a known area.',
     runs: 'All five phases, in one or a few slices.',
   },
   {
     name: 'Large',
-    drums: [
-      { phase: 'recall' },
-      { phase: 'plan' },
-      { phase: 'build', key: 'b1', body: 40 },
-      { phase: 'build', key: 'b2', body: 40 },
-      { phase: 'build', key: 'b3', body: 40 },
-      { phase: 'build', key: 'b4', body: 40 },
-      { phase: 'review' },
-      { phase: 'remember' },
-    ],
+    drums: ['plain', 'plain', 'slice', 'slice', 'slice', 'slice', 'review', 'plain'],
     when: 'Many slices, or hard to undo.',
     runs: 'All five, with a written spec and tickets. Stop, clear the session, continue later.',
   },
 ];
 
+/** A small column with one drum for each phase the task runs, base first. */
+function Stack({ drums }: { drums: Drum[] }) {
+  return (
+    <div className="stack" aria-hidden="true">
+      <i className="stack-base" />
+      {drums.map((drum, i) => (
+        <i key={i} className={`drum-${drum}`} style={{ width: 122 - (i * 14) / Math.max(drums.length - 1, 1) }} />
+      ))}
+      <i className="stack-cap" />
+    </div>
+  );
+}
+
 function Sizes() {
   return (
-    <section className="sizes container" aria-labelledby="sizes-title">
-      <h2 id="sizes-title">It sizes the task before it starts</h2>
-      <ul>
-        {SIZES.map((s) => (
-          <li key={s.name}>
-            <Column drums={s.drums} body={64} />
-            <h3>{s.name}</h3>
-            <p>{s.when}</p>
-            <p>{s.runs}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="statement">Changes to payments, login, permissions or stored data are never small.</p>
+    <section className="sizes" aria-labelledby="sizes-title">
+      <div className="wrap">
+        <h2 id="sizes-title">It sizes the task before it starts</h2>
+        <ul>
+          {SIZES.map((s) => (
+            <li key={s.name}>
+              <Stack drums={s.drums} />
+              <div>
+                <h3>{s.name}</h3>
+                <p>{s.when}</p>
+                <p>{s.runs}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="statement">Changes to payments, login, permissions or stored data are never small.</p>
+      </div>
     </section>
   );
 }
 
-/** Hairline's Riffle, loaded only when the reader gets near it. */
-function CardTray() {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = box.current!;
-    let figure: { destroy(): void } | undefined;
-    let gone = false;
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        near.disconnect();
-        import('./tray').then(({ riffle }) => {
-          if (gone) return;
-          figure = riffle(el, {
-            label: 'A tray of index cards. The card under the pointer stands up. Arrow keys move through the cards.',
-          });
-        });
-      },
-      { rootMargin: '600px' },
-    );
-    near.observe(el);
-    return () => {
-      gone = true;
-      near.disconnect();
-      figure?.destroy();
-    };
-  }, []);
-  return <div className="riffle needs-js" ref={box} />;
-}
-
 function Wiki() {
   return (
-    <section className="wiki" aria-labelledby="wiki-title">
-      <div className="container wiki-grid">
-        <div className="wiki-words">
+    <section aria-labelledby="wiki-title">
+      <div className="wrap wiki">
+        <div>
           <h2 id="wiki-title">A wiki for what the code can’t tell you</h2>
-          <p className="lead">Why a choice was made, what was rejected, what broke.</p>
           <p>
-            Claude reads the index, then only the pages the task touches. They are plain Markdown files: read them, edit
-            them, commit them, or keep them on your machine.
+            Why a choice was made, what was rejected, what broke. Claude reads the index, then only the pages the task
+            touches. They are plain Markdown files: read them, edit them, commit them, or keep them on your machine.
           </p>
         </div>
-        <CardTray />
         <dl className="files">
           {WIKI_FILES.map((x) => (
             <div key={x.file}>
@@ -305,42 +279,46 @@ function Wiki() {
   );
 }
 
-function Commands() {
+function CommandTable() {
   return (
-    <section className="commands-section container" id="commands" aria-labelledby="commands-title">
-      <h2 id="commands-title">Seven commands</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Type this</th>
-            <th scope="col">What it does</th>
-          </tr>
-        </thead>
-        <tbody>
-          {COMMANDS.map((c) => (
-            <tr key={c.id}>
-              <td>
-                <code>{c.command}</code>
-              </td>
-              <td>{c.does}</td>
+    <section className="flush" id="commands" aria-labelledby="commands-title">
+      <div className="wrap">
+        <h2 id="commands-title">Seven commands</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Type this</th>
+              <th scope="col">What it does</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {COMMANDS.map((c) => (
+              <tr key={c.id}>
+                <td>
+                  <code>{c.command}</code>
+                </td>
+                <td>{c.does}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
 
 function Questions() {
   return (
-    <section className="questions container" id="questions" aria-labelledby="questions-title">
-      <h2 id="questions-title">Questions</h2>
-      <div>
-        {QUESTIONS.map((x) => (
-          <Collapsible key={x.q} trigger={x.q} defaultIsOpen={false}>
-            <p>{x.a}</p>
-          </Collapsible>
-        ))}
+    <section className="flush" id="questions" aria-labelledby="questions-title">
+      <div className="wrap questions">
+        <h2 id="questions-title">Questions</h2>
+        <div>
+          {QUESTIONS.map((x) => (
+            <Collapsible key={x.q} trigger={x.q} defaultIsOpen={false}>
+              <p>{x.a}</p>
+            </Collapsible>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -348,21 +326,16 @@ function Questions() {
 
 function Start() {
   return (
-    <section className="start container" id="install" aria-labelledby="start-title">
+    <section className="start wrap" id="install" data-pose="end" aria-labelledby="start-title">
       <div>
         <h2 id="start-title">Start your first task</h2>
         <p>
           <a href="#top">Install the plugin</a>, restart Claude Code and open a project. It needs Python 3 on your PATH. Everything else is
           optional.
         </p>
-        <ul className="commands" aria-label="First commands">
-          <CommandLine command="/god-stack:wiki init" />
-          <CommandLine command="/god-stack:go Add CSV export for orders" />
-        </ul>
-      </div>
-      <div className="companions">
+        <Commands list={FIRST} label="First commands" />
         <h3>Works well with</h3>
-        <ul>
+        <ul className="companions">
           {COMPANIONS.map((c) => (
             <li key={c.name}>
               <a href={c.href}>{c.name}</a> {c.does}
@@ -376,19 +349,16 @@ function Start() {
 
 function Footer() {
   return (
-    <footer className="plinth">
-      <div className="plinth-upper">
+    <footer className="foot">
+      <div className="wrap">
         <nav aria-label="Repository">
           <a href={REPO}>Source on GitHub</a>
           <a href={`${REPO}/blob/main/docs/install.md`}>Install guide</a>
           <a href={`${REPO}/blob/main/docs/seats.md`}>Who owns what</a>
           <a href={`${REPO}/issues`}>Report an issue</a>
         </nav>
-      </div>
-      <div className="plinth-lower">
         <p>
-          Made by <a href="https://github.com/kuldeep-jadeja">Kuldeep Jadeja</a>. MIT licence, with parts from{' '}
-          <a href={`${REPO}/blob/main/THIRD_PARTY_NOTICES.md`}>two other projects</a>. This page uses{' '}
+          Made by <a href="https://github.com/kuldeep-jadeja">Kuldeep Jadeja</a>. MIT licence. Built with{' '}
           <a href={`${import.meta.env.BASE_URL}licences.txt`}>open fonts and code</a>.
         </p>
       </div>
@@ -398,7 +368,8 @@ function Footer() {
 
 export function App() {
   return (
-    <Theme theme={stoneTheme}>
+    <Theme theme={stoneTheme} mode="light">
+      <Backdrop />
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -407,11 +378,13 @@ export function App() {
         <Hero />
         <Habits />
         <Phases />
-        <Proof />
-        <Sizes />
-        <Wiki />
-        <Commands />
-        <Questions />
+        <div className="land">
+          <Proof />
+          <Sizes />
+          <Wiki />
+          <CommandTable />
+          <Questions />
+        </div>
         <Start />
       </main>
       <Footer />

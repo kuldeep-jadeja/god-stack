@@ -1,17 +1,23 @@
-/* Colours are the ones in assets/banner-light.svg and assets/banner-dark.svg. */
+/* Aegean: a marble column under a cobalt sky, with one gilded drum. The page is light only. */
 :root {
-  color-scheme: light dark;
-  --color-paper: light-dark(#e3e8e8, #0e1618);
-  --color-slab: light-dark(#fafcfb, #182427);
-  --color-ink: light-dark(#13201f, #e6eeec);
-  --color-ink-2: light-dark(#4c5b5b, #9baba9);
-  --color-rule: light-dark(#b9c4c3, #34464a);
-  --color-cobalt: light-dark(#1c4fc4, #4f82f2);
-  /* The banner's dark blue is a fill; as small text on slab it needs one step more light. */
-  --color-cobalt-text: light-dark(#1c4fc4, #7ba2f6);
-  --color-on-cobalt: light-dark(#fafcfb, #0e1618);
-  --color-flute-on-cobalt: light-dark(#fafcfb, #0e1618);
-  --color-focus: var(--color-cobalt);
+  color-scheme: only light;
+  --color-sky: #1a47bd;
+  --color-deep: #0b2a80;
+  --color-paper: #f3f6fb;
+  --color-slab: #fcfdff;
+  --color-ink: #0c1f4f;
+  --color-ink-2: #48597f;
+  --color-rule: #c9d3e8;
+  --color-cobalt: #1a47bd;
+  --color-cobalt-wash: #e3ebfb;
+  --color-on-cobalt: #fcfdff;
+  --color-gold: #f2c14e;
+  --color-focus: var(--color-gold);
+
+  --sky-day: linear-gradient(#123a9f, #1f50cc 60%, #3f74e6);
+  --sky-dusk: linear-gradient(#0a1f63, #1a3f9f 60%, #6a86d8);
+  --drum-marble: repeating-linear-gradient(90deg, #dfe6f3 0 2px, var(--color-slab) 2px 12px);
+  --drum-review: repeating-linear-gradient(90deg, var(--color-cobalt) 0 2px, #2a5fe0 2px 12px);
 
   --font-display: 'Marcellus', 'Iowan Old Style', serif;
   --font-body: 'Alegreya Sans', 'Gill Sans', sans-serif;
@@ -20,47 +26,23 @@
   --text-code: 0.9375rem;
   --text-sm: 1rem;
   --text-md: 1.1875rem;
-  --text-lead: clamp(1.375rem, 0.6vw + 1.2rem, 1.75rem);
-  --text-title: clamp(1.5rem, 1vw + 1.2rem, 2rem);
-  --text-section: clamp(2.25rem, 2.6vw + 1.25rem, 3.75rem);
-  --text-name: clamp(4rem, 9.6vw, 8.75rem);
+  --text-question: clamp(1.25rem, 1.6vw, 1.5rem);
+  --text-lead: clamp(1.375rem, 1.9vw, 1.75rem);
+  --text-title: clamp(1.5rem, 2vw, 2rem);
+  --text-habit: clamp(1.75rem, 2.8vw, 2.75rem);
+  --text-statement: clamp(2rem, 4vw, 3.75rem);
+  --text-section: clamp(2.5rem, 5vw, 4.75rem);
+  --text-phase: clamp(3.5rem, 7vw, 6.5rem);
+  --text-name: clamp(4.25rem, 14.5vw, 14.5rem);
 
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
-  --space-4xl: 144px;
-  --space-5xl: 192px;
-
-  --container: 1328px;
-  --gutter: 64px;
-  --gap: 32px;
-  --line: 2px;
-  --radius: 2px;
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-short: 220ms;
-  --dur-long: 420ms;
+  --container: 1320px;
+  --gutter: clamp(16px, 5vw, 72px);
+  --radius: 4px;
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 860px) {
   :root {
-    --gutter: 24px;
-    --space-4xl: 104px;
-    --space-5xl: 128px;
-  }
-}
-
-@media (max-width: 40rem) {
-  :root {
-    --gutter: 16px;
-    --gap: 16px;
-    --space-3xl: 72px;
-    --space-4xl: 80px;
-    --space-5xl: 96px;
+    --text-phase: clamp(2.5rem, 13vw, 3.25rem);
+    --text-name: clamp(4rem, 23vw, 9rem);
   }
 }

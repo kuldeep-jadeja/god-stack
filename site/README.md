@@ -1,6 +1,6 @@
 # God Stack website
 
-One page, built from the same drawing, colours and typeface as the README banner. It lives apart from the plugin and adds nothing to it at run time.
+One page in the Aegean design: a marble column under a cobalt sky that comes apart as you scroll through the five phases, with Review as the gilded drum. It lives apart from the plugin and adds nothing to it at run time.
 
 ```bash
 cd site
@@ -10,8 +10,9 @@ npm run build    # writes dist/
 ```
 
 - **Words** are in `src/content.ts`. They repeat the README and docs, so change those first.
-- **Colours, type and spacing** are in `src/tokens.css`, for light and dark.
-- **The column** is `src/Column.tsx`. Its flutes are real angles on a cylinder, which is why the drums can turn.
+- **Colours, type and spacing** are in `src/tokens.css`. The page is light only.
+- **The column** is `src/scene.ts`, drawn with three.js. It loads after the words. Each element with `data-pose` names a pose from that file, and scrolling eases from one to the next.
+- **Without WebGL or JavaScript** the page keeps its sky and every word. With reduced motion set, the column follows the scroll without easing or spin.
 
 ## Publish on Cloudflare
 

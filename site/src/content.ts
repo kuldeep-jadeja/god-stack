@@ -6,6 +6,8 @@ export const INSTALL = [
   '/plugin install god-stack@god-stack',
 ];
 
+export const FIRST = ['/god-stack:wiki init', '/god-stack:go Add CSV export for orders'];
+
 export type PhaseId = 'recall' | 'plan' | 'build' | 'review' | 'remember';
 
 export const PHASES: { id: PhaseId; name: string; what: string; rule: string }[] = [
