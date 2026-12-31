@@ -38,6 +38,7 @@
   --container: 1320px;
   --gutter: clamp(16px, 5vw, 72px);
   --radius: 4px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (max-width: 860px) {

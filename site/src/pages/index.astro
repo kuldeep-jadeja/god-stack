@@ -1,0 +1,310 @@
+---
+import '../styles.css';
+import marcellus from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+import alegreya from '@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2?url';
+import Commands from '../components/Commands.astro';
+import Stack, { type Drum } from '../components/Stack.astro';
+import Transcript from '../components/Transcript.astro';
+import {
+  ASKS,
+  COMMANDS,
+  COMPANIONS,
+  FIRST,
+  HABITS,
+  INSTALL,
+  PHASES,
+  QUESTIONS,
+  REMEMBERS,
+  REPO,
+  WIKI_FILES,
+} from '../content';
+
+const title = 'God Stack: Claude Code plugin for planning, review and memory';
+const description =
+  'A free Claude Code plugin that interviews you before it writes code, has a separate agent review the result, and keeps a project wiki between sessions.';
+
+const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
+// Search engines and link previews need the full address. SITE_URL sets it (astro.config.mjs).
+const root = Astro.site && new URL(base, Astro.site).href;
+const preview = root && `${root}social-preview.jpg`;
+
+const facts = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'God Stack', url: root },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'God Stack',
+      description,
+      applicationCategory: 'DeveloperApplication',
+      url: root,
+      image: preview,
+      sameAs: REPO,
+      license: `${REPO}/blob/main/LICENSE`,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      author: { '@type': 'Person', name: 'Kuldeep Jadeja', url: 'https://github.com/kuldeep-jadeja' },
+    },
+  ],
+};
+
+const SIZES: { name: string; drums: Drum[]; when: string; runs: string }[] = [
+  {
+    name: 'Small',
+    drums: ['plain'],
+    when: 'One obvious edit, easy to undo.',
+    runs: 'Build it, check it, stop.',
+  },
+  {
+    name: 'Normal',
+    drums: ['plain', 'plain', 'plain', 'review', 'plain'],
+    when: 'A feature, or a bug with a known area.',
+    runs: 'All five phases, in one or a few slices.',
+  },
+  {
+    name: 'Large',
+    drums: ['plain', 'plain', 'slice', 'slice', 'slice', 'slice', 'review', 'plain'],
+    when: 'Many slices, or hard to undo.',
+    runs: 'All five, with a written spec and tickets. Stop, clear the session, continue later.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#123a9f" />
+    <link rel="icon" type="image/png" href={`${base}icon.png`} />
+    <link rel="preload" as="font" type="font/woff2" href={marcellus} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={alegreya} crossorigin />
+    <meta property="og:site_name" content="God Stack" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="God Stack: a Claude Code workflow plugin" />
+    <meta property="og:description" content="Claude Code that plans first, gets reviewed, and remembers why." />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      root && (
+        <>
+          <link rel="canonical" href={root} />
+          <link rel="sitemap" href={`${root}sitemap-index.xml`} />
+          <meta property="og:url" content={root} />
+          <meta property="og:image" content={preview} />
+          <meta property="og:image:width" content="1280" />
+          <meta property="og:image:height" content="640" />
+          <meta property="og:image:alt" content="God Stack: a marble column with one gilded drum under a cobalt sky" />
+        </>
+      )
+    }
+    <script type="application/ld+json" set:html={JSON.stringify(facts)} />
+    <noscript><style is:inline>.copy { display: none; }</style></noscript>
+  </head>
+  <body>
+    {/* The sky, and the canvas that scene.ts draws the column on. */}
+    <div aria-hidden="true">
+      <div class="sky" />
+      <div class="dusk" />
+      <canvas class="scene" />
+    </div>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="wordmark" href="#top">
+          God Stack
+        </a>
+        <nav aria-label="Page">
+          <a href="#phases">Phases</a>
+          <a href="#commands">Commands</a>
+          <a href="#questions">Questions</a>
+          <a href={REPO}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero wrap" id="top" data-pose="hero">
+        <div>
+          <h1>
+            <span>God</span> <span>Stack</span>
+          </h1>
+          <p class="lead">Claude Code that plans first, gets reviewed, and remembers why.</p>
+          <Commands list={INSTALL} label="Install in Claude Code" />
+        </div>
+      </section>
+
+      <section class="habits wrap" aria-labelledby="habits-title">
+        <h2 id="habits-title" data-pose="crook0">
+          Claude Code is quick. Left alone, it has three bad habits
+        </h2>
+        <ul>
+          {HABITS.map((h, i) => (
+            <li data-pose={`crook${i + 1}`}>
+              <h3>
+                {h.habit} {h.cost}
+              </h3>
+              <p>{h.fix}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="phases wrap" id="phases" aria-labelledby="phases-title">
+        <h2 id="phases-title" data-pose="open">
+          Five phases, laid in order
+        </h2>
+        <ol>
+          {PHASES.map((p, i) => (
+            <li class="phase" id={p.id} data-phase={p.id} data-pose={`phase${i}`}>
+              <div>
+                <h3>{p.name}</h3>
+                <p>{p.what}</p>
+                <p class="rule">{p.rule}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="land">
+        <section aria-labelledby="proof-title">
+          <div class="wrap proof">
+            <div>
+              <h2 id="proof-title">What a run says</h2>
+              <p class="lead">Real output from two small test projects, shortened. The bug was planted.</p>
+            </div>
+            <div>
+              <figure>
+                <figcaption>
+                  <h3>It remembers</h3>
+                  <p>Claude was asked for something else, and found the code that broke an old lesson.</p>
+                </figcaption>
+                <Transcript text={REMEMBERS} />
+              </figure>
+              <figure>
+                <figcaption>
+                  <h3>It asks before it builds</h3>
+                  <p>The open decisions come back as questions with an answer attached.</p>
+                </figcaption>
+                <Transcript text={ASKS} />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="sizes" aria-labelledby="sizes-title">
+          <div class="wrap">
+            <h2 id="sizes-title">It sizes the task before it starts</h2>
+            <ul>
+              {SIZES.map((s) => (
+                <li>
+                  <Stack drums={s.drums} />
+                  <div>
+                    <h3>{s.name}</h3>
+                    <p>{s.when}</p>
+                    <p>{s.runs}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p class="statement">Changes to payments, login, permissions or stored data are never small.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="wiki-title">
+          <div class="wrap wiki">
+            <div>
+              <h2 id="wiki-title">A wiki for what the code can’t tell you</h2>
+              <p>
+                Why a choice was made, what was rejected, what broke. Claude reads the index, then only the pages the task
+                touches. They are plain Markdown files: read them, edit them, commit them, or keep them on your machine.
+              </p>
+            </div>
+            <dl class="files">
+              {WIKI_FILES.map((x) => (
+                <div>
+                  <dt>{x.file}</dt>
+                  <dd>{x.holds}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section class="flush" id="commands" aria-labelledby="commands-title">
+          <div class="wrap">
+            <h2 id="commands-title">Seven commands</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Type this</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMMANDS.map((c) => (
+                  <tr>
+                    <td>
+                      <code>{c.command}</code>
+                    </td>
+                    <td>{c.does}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="flush" id="questions" aria-labelledby="questions-title">
+          <div class="wrap questions">
+            <h2 id="questions-title">Questions</h2>
+            <div>
+              {QUESTIONS.map((x) => (
+                <details>
+                  <summary>{x.q}</summary>
+                  <p>{x.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="start wrap" id="install" data-pose="end" aria-labelledby="start-title">
+        <div>
+          <h2 id="start-title">Start your first task</h2>
+          <p>
+            <a href="#top">Install the plugin</a>, restart Claude Code and open a project. It needs Python 3 on your PATH. Everything else is
+            optional.
+          </p>
+          <Commands list={FIRST} label="First commands" />
+          <h3>Works well with</h3>
+          <ul class="companions">
+            {COMPANIONS.map((c) => (
+              <li>
+                <a href={c.href}>{c.name}</a> {c.does}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <nav aria-label="Repository">
+          <a href={REPO}>Source on GitHub</a>
+          <a href={`${REPO}/blob/main/docs/install.md`}>Install guide</a>
+          <a href={`${REPO}/blob/main/docs/seats.md`}>Who owns what</a>
+          <a href={`${REPO}/issues`}>Report an issue</a>
+        </nav>
+        <p>
+          Made by <a href="https://github.com/kuldeep-jadeja">Kuldeep Jadeja</a>. MIT licence. Built with{' '}
+          <a href={`${base}licences.txt`}>open fonts and code</a>.
+        </p>
+      </div>
+    </footer>
+    <p class="unseen" role="status"></p>
+    <script src="../main.ts"></script>
+  </body>
+</html>

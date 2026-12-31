@@ -7,6 +7,24 @@ import {
 
 // A fluted Doric column in real time. Each [data-pose] element on the page names a pose; the one
 // nearest the middle of the screen sets it, and everything eases towards it.
+// This file never touches the page, because it normally runs in a worker. stage.ts is the page's side.
+
+/** What the scene needs to know about the page, in CSS pixels from the top of the document. */
+export interface View {
+  width: number;
+  height: number;
+  density: number;
+  scroll: number;
+  /** The reader asked for reduced motion. */
+  still: boolean;
+  marks: { at: number; pose: string }[];
+  /** The solid part of the page. Nothing is drawn while it covers the screen. */
+  land: { top: number; bottom: number };
+}
+export type Change = Partial<View> & { pointer?: { x: number; y: number; dx: number } };
+/** `warm` runs from 0 at noon to 1 at dusk. `ready` comes once, with the first frame. */
+export type News = { warm: number } | { ready: true };
+type Canvas = HTMLCanvasElement | OffscreenCanvas;
 
 const DRUMS = 5;
 const REVIEW = 3; // the gilded drum
@@ -49,9 +67,8 @@ function noise(n: number) {
 
 function marble(size = 512) {
   const value = noise(64);
-  const el = document.createElement('canvas');
-  el.width = el.height = size;
-  const ctx = el.getContext('2d')!;
+  const el = typeof document === 'undefined' ? new OffscreenCanvas(size, size) : Object.assign(document.createElement('canvas'), { width: size, height: size });
+  const ctx = el.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
   const img = ctx.createImageData(size, size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let f = 0, a = 0.5, u = (x / size) * 4, v = (y / size) * 4;
@@ -129,8 +146,8 @@ function surroundings(renderer: WebGLRenderer) {
   return texture;
 }
 
-/** Draws the column on `canvas` until the returned function is called. Without WebGL the page keeps its sky. */
-export function startScene(canvas: HTMLCanvasElement, dusk: HTMLElement, land: HTMLElement): () => void {
+/** Draws the column on `canvas` and returns the function that tells it what changed. Without WebGL it draws nothing and the page keeps its sky. */
+export function createScene(canvas: Canvas, tell: (news: News) => void): (change: Change) => void {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -183,19 +200,15 @@ export function startScene(canvas: HTMLCanvasElement, dusk: HTMLElement, land: H
     floor -= h;
   }
 
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const marks = [...document.querySelectorAll<HTMLElement>('[data-pose]')].map((el) => ({
-    el,
-    at: 0,
-    pose: { ...REST, out: -1, ...POSES[el.dataset.pose!] } as Pose,
-  }));
-  let width = 0, height = 0, small = false, frame = 0, last = 0;
+  const view: View = { width: 0, height: 0, density: 1, scroll: 0, still: false, marks: [], land: { top: 0, bottom: 0 } };
+  let marks: { at: number; pose: Pose }[] = [];
+  let small = false, frame = 0, last = 0, warm = 0, ready = false;
   let now: { shape: Shape; out: number[]; mx: number; my: number; shift: number } | null = null;
   const pointer = new Vector2();
 
   /** The pose for this scroll position: it holds near each mark and eases between them. */
   function target() {
-    const mid = scrollY + height / 2;
+    const { scroll, height, still } = view, mid = scroll + height / 2;
     const next = marks.findIndex((m) => m.at > mid);
     const b = next < 0 ? marks.length - 1 : next, a = next < 0 ? b : Math.max(0, next - 1);
     const A = marks[a], B = marks[b];
@@ -204,8 +217,8 @@ export function startScene(canvas: HTMLCanvasElement, dusk: HTMLElement, land: H
     for (const k of SHAPE_KEYS) shape[k] = A.pose[k] + (B.pose[k] - A.pose[k]) * t;
     const out = drums.map((_, d) => (A.pose.out === d ? 1 - t : 0) + (B.pose.out === d ? t : 0));
     // The column keeps to the right of the words, or above and below them on a phone.
-    const shift = !small ? 0 : scrollY < height * 0.8 ? -0.44 : shape.warm > 0.5 ? -0.42 : 0.16;
-    return { shape, out, mx: still.matches ? 0 : pointer.x, my: still.matches ? 0 : pointer.y, shift };
+    const shift = !small ? 0 : scroll < height * 0.8 ? -0.44 : shape.warm > 0.5 ? -0.42 : 0.16;
+    return { shape, out, mx: still ? 0 : pointer.x, my: still ? 0 : pointer.y, shift };
   }
 
   function tick(time: number) {
@@ -214,7 +227,7 @@ export function startScene(canvas: HTMLCanvasElement, dusk: HTMLElement, land: H
     const to = target();
     let busy = false;
     if (!now) now = { ...to, mx: 0, my: 0 };
-    else if (still.matches) now = to;
+    else if (view.still) now = to;
     const ease = 1 - Math.exp(-5 * dt);
     const step = (from: number, goal: number) => {
       if (Math.abs(goal - from) <= 0.0008) return goal;
@@ -243,16 +256,16 @@ export function startScene(canvas: HTMLCanvasElement, dusk: HTMLElement, land: H
     const dist = shape.dist * (small ? 1.42 : Math.max(1, 1.35 / camera.aspect));
     camera.position.set(Math.sin(mx * 0.08) * dist, shape.y + my * 0.5, dist);
     camera.lookAt(0, shape.look, 0);
+    const { width, height, scroll, land } = view;
     camera.setViewOffset(width, height, small ? 0 : -shape.side * width, shift * height, width, height);
     sun.color.setRGB(1, 0.95 - shape.warm * 0.24, 0.86 - shape.warm * 0.42);
     sun.position.set(-6 - shape.warm * 3, 9 - shape.warm * 4.5, 7);
-    dusk.style.opacity = String(shape.warm);
+    if (shape.warm !== warm) tell({ warm: (warm = shape.warm) });
 
-    // Nothing is drawn while the solid part of the page covers the screen.
-    const cover = land.getBoundingClientRect();
-    const covered = cover.top <= 0 && cover.bottom >= height;
+    const covered = land.top <= scroll && land.bottom >= scroll + height;
     if (!covered) renderer.render(scene, camera);
-    frame = busy && !covered && !document.hidden ? requestAnimationFrame(tick) : 0;
+    if (!ready) tell({ ready: (ready = true) });
+    frame = busy && !covered ? requestAnimationFrame(tick) : 0;
   }
 
   function wake() {
@@ -260,55 +273,26 @@ export function startScene(canvas: HTMLCanvasElement, dusk: HTMLElement, land: H
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
-  function measure() {
-    for (const m of marks) {
-      const box = m.el.getBoundingClientRect();
-      m.at = box.top + scrollY + box.height / 2;
-    }
-    marks[0].at = height / 2;
-    wake();
-  }
-  function resize() {
-    width = innerWidth;
-    height = innerHeight;
-    small = width <= 860;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    measure();
-  }
-
   // Moving across a drum spins it, like a hand on a potter's wheel.
   const ray = new Raycaster(), meshes = drums.map((d) => d.mesh);
-  function move(e: PointerEvent) {
-    if (e.pointerType === 'touch') return;
-    pointer.set((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2);
+  function point({ x, y, dx }: { x: number; y: number; dx: number }) {
+    pointer.set((x / view.width) * 2 - 1, 1 - (y / view.height) * 2);
     ray.setFromCamera(pointer, camera);
     const hit = ray.intersectObjects(meshes)[0];
-    const drum = hit && !still.matches && drums.find((d) => d.mesh === hit.object);
-    if (drum) drum.spin = clamp(drum.spin + e.movementX * 0.035, -5, 5);
-    wake();
+    const drum = hit && !view.still && drums.find((d) => d.mesh === hit.object);
+    if (drum) drum.spin = clamp(drum.spin + dx * 0.035, -5, 5);
   }
 
-  const off = new AbortController(), { signal } = off;
-  addEventListener('scroll', wake, { passive: true, signal });
-  addEventListener('resize', resize, { signal });
-  addEventListener('pointermove', move, { signal });
-  document.addEventListener('visibilitychange', wake, { signal });
-  // Fonts loading or a question opening moves the marks.
-  const pageHeight = new ResizeObserver(measure);
-  pageHeight.observe(document.body);
-  resize();
-
-  return () => {
-    off.abort();
-    pageHeight.disconnect();
-    cancelAnimationFrame(frame);
-    scene.traverse((o) => o instanceof Mesh && o.geometry.dispose());
-    stone.map?.dispose();
-    stone.dispose();
-    gold.dispose();
-    scene.environment?.dispose();
-    renderer.dispose();
+  return ({ pointer: moved, ...change }) => {
+    Object.assign(view, change);
+    if (change.marks) marks = change.marks.map(({ at, pose }) => ({ at, pose: { ...REST, out: -1, ...POSES[pose] } }));
+    if (change.width) {
+      small = view.width <= 860;
+      renderer.setPixelRatio(view.density);
+      renderer.setSize(view.width, view.height, false);
+      camera.aspect = view.width / view.height;
+    }
+    if (moved) point(moved);
+    wake();
   };
 }

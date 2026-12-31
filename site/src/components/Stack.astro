@@ -1,0 +1,15 @@
+---
+/** A small column with one drum for each phase the task runs, base first. */
+export type Drum = 'plain' | 'slice' | 'review';
+interface Props {
+  drums: Drum[];
+}
+const { drums } = Astro.props;
+const width = (i: number) => 122 - (i * 14) / Math.max(drums.length - 1, 1);
+---
+
+<div class="stack" aria-hidden="true">
+  <i class="stack-base"></i>
+  {drums.map((drum, i) => <i class={`drum-${drum}`} style={`width:${width(i)}px`} />)}
+  <i class="stack-cap"></i>
+</div>
