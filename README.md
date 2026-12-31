@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <a href="https://god-stack.kuldeep-jadeja.workers.dev"><b>god-stack.kuldeep-jadeja.workers.dev</b></a>
+</p>
+
+<p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-1C4FC4?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-13201F?style=flat-square"></a>
   <a href="#what-it-runs"><img alt="No network calls" src="https://img.shields.io/badge/network_calls-none-13201F?style=flat-square"></a>
