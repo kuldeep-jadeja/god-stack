@@ -69,9 +69,8 @@ canvas { display: block; }
 .phases { padding-block: 12svh 20svh; }
 .phases > h2 { min-height: 60svh; }
 .phase { min-height: 100svh; display: grid; align-content: center; }
-.phase > div { max-width: 30rem; }
-.phase h3 { font-size: var(--text-phase); line-height: 0.95; letter-spacing: -0.02em; }
-.phase p { margin-top: 20px; }
+.phase h3 { font-size: var(--text-phase); line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
+.phase p { margin-top: 20px; max-width: 30rem; }
 .phase .rule { font: 400 var(--text-lead)/1.25 var(--font-display); }
 .phase[data-phase='review'] h3 { color: var(--color-gold); }
 
@@ -146,7 +145,7 @@ canvas { display: block; }
   .phases > h2 { margin-bottom: 50svh; }
   .habits ul { gap: 14svh; margin-top: 44svh; }
   .phase { align-content: end; padding-bottom: 6svh; }
-  .phase p { margin-top: 12px; }
+  .phase p { margin-top: 12px; max-width: none; }
   .proof, .wiki, .questions, .sizes ul { grid-template-columns: minmax(0, 1fr); }
   .sizes ul { gap: 48px; }
   .sizes li { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 24px; align-items: end; }
